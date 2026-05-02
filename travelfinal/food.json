@@ -1,0 +1,402 @@
+[
+  {
+    "name": "Paradise",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "TTD Laddu Counter",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Ram Ki Bandi",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Sri Padmavathi Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Bhimas Deluxe Hotel",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Paradise Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Govinda's",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Sri Venkateshwara Bhavan",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Shadab Hotel",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Hotel Annapurna",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Local Street Vendors",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Karachi Bakery",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Minerva Grand",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Mayura Bakery & Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Bawarchi Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Barbeque Nation",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "TTD Annadanam",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Hotel Shadab",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "The Peach Door",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Sri Vari Sannidhi",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Karachi Bakery",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Royal Sarangee",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Sri Padmavathi Ammavari Temple",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Bawarchi Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Pulse Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Street Vendors",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Karachi Bakery",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Garlica Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Madina Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Zodiac Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Sree Padmavathi Restaurant",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Govinda's",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Hotel Annapurna",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Minerva Grand",
+    "city": "Tirupati",
+    "type": "Casual"
+  },
+  {
+    "name": "Main Temple Canteen (Annavaram Devasthanam)",
+    "city": "Annavaram",
+    "type": "Casual"
+  },
+  {
+    "name": "Ram Ki Bandi",
+    "city": "Annavaram",
+    "type": "Casual"
+  },
+  {
+    "name": "Amaravathi Restaurant (Satyadeva Residency)",
+    "city": "Annavaram",
+    "type": "Casual"
+  },
+  {
+    "name": "Paradise",
+    "city": "Vijayawada",
+    "type": "Casual"
+  },
+  {
+    "name": "Babai Hotel",
+    "city": "Vijayawada",
+    "type": "Casual"
+  },
+  {
+    "name": "Ram Ki Bandi",
+    "city": "Vijayawada",
+    "type": "Casual"
+  },
+  {
+    "name": "Paradise",
+    "city": "Visakhapatnam",
+    "type": "Casual"
+  },
+  {
+    "name": "Babai Hotel",
+    "city": "Visakhapatnam",
+    "type": "Casual"
+  },
+  {
+    "name": "Ram Ki Bandi",
+    "city": "Visakhapatnam",
+    "type": "Casual"
+  },
+  {
+    "name": "Paradise",
+    "city": "Araku",
+    "type": "Casual"
+  },
+  {
+    "name": "Babai Hotel",
+    "city": "Araku",
+    "type": "Casual"
+  },
+  {
+    "name": "Ram Ki Bandi",
+    "city": "Araku",
+    "type": "Casual"
+  },
+  {
+    "name": "Silver Oak's Resort & Restaurant",
+    "city": "Lambasingi",
+    "type": "Casual"
+  },
+  {
+    "name": "Rainbow Resorts & Restaurant",
+    "city": "Lambasingi",
+    "type": "Casual"
+  },
+  {
+    "name": "Ishu's Resorts",
+    "city": "Lambasingi",
+    "type": "Casual"
+  },
+  {
+    "name": "Vihari Resort & Restaurant",
+    "city": "Lambasingi",
+    "type": "Casual"
+  },
+  {
+    "name": "Dream Night Resort",
+    "city": "Lambasingi",
+    "type": "Casual"
+  },
+  {
+    "name": "Leela Sri Resort",
+    "city": "Lambasingi",
+    "type": "Casual"
+  },
+  {
+    "name": "Bhaajarangi Tiffin Center",
+    "city": "Lambasingi",
+    "type": "Casual"
+  },
+  {
+    "name": "Paradise",
+    "city": "Yanam",
+    "type": "Casual"
+  },
+  {
+    "name": "Babai Hotel",
+    "city": "Yanam",
+    "type": "Casual"
+  },
+  {
+    "name": "Ram Ki Bandi",
+    "city": "Yanam",
+    "type": "Casual"
+  },
+  {
+    "name": "Wah Biryani Waah! Family Restaurant",
+    "city": "Ananthagiri Hills",
+    "type": "Casual"
+  },
+  {
+    "name": "Ananthagiri Ruchulu Multicuisine Family Restaurant",
+    "city": "Ananthagiri Hills",
+    "type": "Casual"
+  },
+  {
+    "name": "V Food Junction",
+    "city": "Ananthagiri Hills",
+    "type": "Casual"
+  },
+  {
+    "name": "Aroma Dish",
+    "city": "Ananthagiri Hills",
+    "type": "Casual"
+  },
+  {
+    "name": "The Food Villa Family Restaurant",
+    "city": "Ananthagiri Hills",
+    "type": "Casual"
+  },
+  {
+    "name": "Kings Family Restaurant",
+    "city": "Ananthagiri Hills",
+    "type": "Casual"
+  },
+  {
+    "name": "Paradise Hotel",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "Gandikota Resturant",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "Abhiruchi Hotel",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "Gandikota Resort Sivalingam Hotel & Restaurant",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "Gandikota supreme tents",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "KGF Family Restaurant",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "Paradise",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "Babai Hotel",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "Ram Ki Bandi",
+    "city": "Gandikota",
+    "type": "Casual"
+  },
+  {
+    "name": "The Gateway Hotel",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Hotel Dwaraka Grand",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Treebo Trend Sree Kanya",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Haritha Resort (AP Tourism)",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Sri Rama Hotels",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Haritha Resort (AP Tourism)",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Polavaram Guest House",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Houseboats (AP Tourism)",
+    "city": "Papikondalu",
+    "type": "Casual"
+  },
+  {
+    "name": "Private Houseboats",
+    "city": "Papikondalu",
+    "type": "Casual"
+  }
+]

@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jatayu AI — Travel Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a; --surface:#111827; --surface2:#1a2235;
+  --border:#1e2d47; --accent:#f0a500; --accent2:#e05c2a;
+  --teal:#00c9a7; --text:#e8edf5; --muted:#7a8ba8;
+  --danger:#e05c2a; --success:#00c9a7;
+}
+body.light-theme {
+  --bg:#f4f7fe; --surface:#ffffff; --surface2:#e9eff7;
+  --border:#d3dff0; --accent:#ff6b35; --accent2:#ff9f1c;
+  --teal:#17c3b2; --text:#2b3648; --muted:#6b7a90;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;}
+
+
+.toast{position:fixed;bottom:28px;right:28px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 20px;font-size:.88rem;z-index:9999;transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);max-width:300px;line-height:1.5;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:3px solid var(--success);}
+.toast.error{border-left:3px solid var(--danger);}
+.toast.info{border-left:3px solid var(--accent);}
+
+#homeScreen{flex-direction:column;}
+
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:rgba(10,14,26,.97);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:900;color:var(--accent);letter-spacing:-1px;}
+.user-pill{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:5px 14px 5px 5px;}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;}
+.user-name{font-size:.85rem;font-weight:500;}
+.logout-btn{background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:7px 16px;font-size:.82rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger);}
+.settings-dropdown{position:relative;display:inline-block;margin-left:15px;}
+.settings-btn{background:transparent;border:none;font-size:1.3rem;cursor:pointer;color:var(--text);transition:transform .2s;}
+.settings-btn:hover{transform:rotate(45deg);color:var(--accent);}
+.settings-menu{position:absolute;top:140%;right:0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px;min-width:160px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transform:translateY(-10px);transition:all .2s;z-index:900;}
+.settings-menu.open{opacity:1;pointer-events:all;transform:translateY(0);}
+.s-title{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;margin:6px 10px 10px;font-family:'Space Mono',monospace;}
+.s-option{padding:10px 14px;border-radius:8px;font-size:.88rem;cursor:pointer;transition:background .2s;}
+.s-option:hover{background:var(--surface2);color:var(--accent);}
+.s-option.active{background:rgba(240,165,0,.15);color:var(--accent);font-weight:bold;}
+
+/* API Status Banner */
+.api-banner{display:flex;align-items:center;gap:10px;padding:10px 40px;font-size:.78rem;font-family:'Space Mono',monospace;border-bottom:1px solid var(--border);}
+.api-banner.connected{background:rgba(0,201,167,.06);color:var(--teal);}
+.api-banner.disconnected{background:rgba(224,92,42,.06);color:var(--danger);}
+.api-dot{width:8px;height:8px;border-radius:50%;animation:pulse 2s infinite;}
+.api-banner.connected .api-dot{background:var(--teal);}
+.api-banner.disconnected .api-dot{background:var(--danger);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.hero{background:linear-gradient(160deg,#0d1b2a,#0a0e1a 65%);padding:56px 60px 42px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(240,165,0,.07),transparent 70%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,201,167,.08);border:1px solid rgba(0,201,167,.25);border-radius:20px;padding:6px 16px;font-size:.72rem;color:var(--teal);font-family:'Space Mono',monospace;letter-spacing:1px;margin-bottom:20px;}
+.hero-badge::before{content:'●';font-size:.5rem;animation:pulse 2s infinite;}
+.hero-title{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;line-height:1.1;margin-bottom:12px;}
+.hero-title .acc{color:var(--accent);}
+.hero-desc{color:var(--muted);font-size:.96rem;line-height:1.75;max-width:500px;}
+
+.planner-wrap{padding:36px 60px 60px;}
+
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:30px;margin-bottom:30px;}
+.form-card-tag{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--teal);letter-spacing:2px;text-transform:uppercase;margin-bottom:18px;}
+.fields-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px;}
+.fields-row-2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:24px;}
+.f-label{font-size:.74rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.f-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border .2s,box-shadow .2s;appearance:none;}
+.f-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(240,165,0,.08);}
+.f-inp option{background:var(--surface2);color:var(--text);}
+.gen-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;padding:16px;color:#fff;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:opacity .2s,transform .15s;}
+.gen-btn:hover{opacity:.9;transform:translateY(-1px);}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+
+.results{display:none;flex-direction:column;gap:20px;}
+.results.show{display:flex;}
+
+.res-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:26px;}
+.res-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+.badge{font-family:'Space Mono',monospace;font-size:.62rem;padding:4px 10px;border-radius:20px;letter-spacing:.8px;flex-shrink:0;}
+.badge.teal  {background:rgba(0,201,167,.10);color:var(--teal);border:1px solid rgba(0,201,167,.25);}
+.badge.gold  {background:rgba(240,165,0,.10);color:var(--accent);border:1px solid rgba(240,165,0,.25);}
+.badge.purple{background:rgba(129,140,248,.10);color:#a5b4fc;border:1px solid rgba(129,140,248,.25);}
+.res-card-title{font-size:.92rem;font-weight:600;}
+
+.entity-chip{display:inline-flex;align-items:center;background:rgba(240,165,0,.08);border:1px solid rgba(240,165,0,.2);border-radius:20px;padding:4px 12px;font-size:.72rem;color:var(--accent);font-family:'Space Mono',monospace;margin:0 4px 4px 0;}
+
+.poi-item{display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:10px;transition:border-color .2s;}
+.poi-item:hover{border-color:var(--teal);}
+.poi-rank{width:28px;height:28px;border-radius:8px;background:rgba(0,201,167,.10);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.68rem;color:var(--teal);font-weight:700;flex-shrink:0;}
+.poi-name{font-size:.87rem;font-weight:600;margin-bottom:2px;}
+.poi-meta{font-size:.74rem;color:var(--muted);}
+.poi-score{margin-left:auto;font-family:'Space Mono',monospace;font-size:.7rem;color:var(--teal);flex-shrink:0;}
+.poi-food{font-size:.7rem;color:var(--muted);margin-top:3px;}
+
+.budget-item{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:9px;}
+.budget-item.total{border-color:rgba(240,165,0,.35);background:rgba(240,165,0,.05);}
+.b-cat{font-size:.84rem;font-weight:500;}
+.b-amt{font-family:'Space Mono',monospace;font-size:.84rem;color:var(--accent);}
+.budget-item.total .b-cat{color:var(--accent);font-weight:700;}
+.budget-item.total .b-amt{font-size:1rem;}
+
+.transport-item{display:flex;align-items:center;gap:14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:10px;}
+.t-icon{width:42px;height:42px;border-radius:10px;background:rgba(129,140,248,.10);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.t-mode{font-weight:600;font-size:.88rem;margin-bottom:2px;}
+.t-detail{font-size:.74rem;color:var(--muted);}
+.t-prob{margin-left:auto;font-family:'Space Mono',monospace;font-size:.74rem;color:#a5b4fc;flex-shrink:0;}
+
+.hotel-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+.hotel-name{font-size:.88rem;font-weight:600;margin-bottom:5px;}
+.hotel-meta{display:flex;gap:14px;font-size:.74rem;color:var(--muted);flex-wrap:wrap;}
+.stars{color:var(--accent);}
+.h-bar{height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:10px;overflow:hidden;}
+.h-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1.4s ease;width:0;}
+
+.res-two{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+.tl-day{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--accent);letter-spacing:2px;margin:10px 0 14px 36px;}
+.tl-item{display:flex;gap:16px;}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:20px;flex-shrink:0;}
+.tl-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.tl-dot.poi{background:var(--accent);}
+.tl-dot.food{background:var(--teal);}
+.tl-dot.transport{background:#818cf8;}
+.tl-line{flex:1;width:2px;background:var(--border);margin:3px 0;}
+.tl-content{padding-bottom:20px;flex:1;}
+.tl-time{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--muted);margin-bottom:3px;}
+.tl-title{font-size:.87rem;font-weight:600;margin-bottom:2px;}
+.tl-sub{font-size:.77rem;color:var(--muted);line-height:1.5;}
+
+/* Error card */
+.err-card{background:rgba(224,92,42,.06);border:1px solid rgba(224,92,42,.3);border-radius:12px;padding:18px 22px;font-size:.85rem;color:var(--danger);line-height:1.6;}
+
+.loading{display:none;position:fixed;inset:0;background:rgba(10,14,26,.88);z-index:400;flex-direction:column;align-items:center;justify-content:center;gap:18px;backdrop-filter:blur(4px);}
+.loading.show{display:flex;}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.l-label{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--muted);}
+.l-steps{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.l-step{font-size:.74rem;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.l-step::before{content:'○';font-size:.7rem;width:14px;}
+.l-step.active{color:var(--accent);}.l-step.active::before{content:'◉';}
+.l-step.done{color:var(--success);}.l-step.done::before{content:'✓';}
+
+.chat-fab{position:fixed;bottom:28px;right:28px;width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 28px rgba(240,165,0,.4);z-index:200;font-size:1.35rem;transition:transform .2s;}
+.chat-fab:hover{transform:scale(1.1);}
+.chat-win{position:fixed;bottom:96px;right:28px;width:360px;height:500px;background:var(--surface);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;z-index:199;box-shadow:0 20px 60px rgba(0,0,0,.55);transform:scale(.85) translateY(16px);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.34,1.56,.64,1);}
+.chat-win.open{transform:scale(1) translateY(0);opacity:1;pointer-events:all;}
+.chat-head{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--border);}
+.chat-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0;}
+.chat-bot-name{font-weight:600;font-size:.88rem;}
+.chat-status{font-size:.68rem;color:var(--teal);}
+.chat-x{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;transition:color .2s;}
+.chat-x:hover{color:var(--text);}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:.84rem;line-height:1.55;animation:msgIn .25s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot{background:var(--surface2);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;}
+.msg.user{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;align-self:flex-end;border-bottom-right-radius:4px;}
+.msg-tag{font-size:.6rem;font-family:'Space Mono',monospace;color:var(--teal);margin-bottom:4px;letter-spacing:1px;}
+.chat-inp-row{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border);}
+.chat-inp{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:9px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.84rem;outline:none;transition:border .2s;}
+.chat-inp:focus{border-color:var(--accent);}
+.chat-send{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:9px;width:38px;color:#fff;font-size:.95rem;cursor:pointer;transition:opacity .2s;}
+.chat-send:hover{opacity:.85;}
+.typing{display:flex;gap:4px;align-items:center;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;border-bottom-left-radius:4px;width:fit-content;}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:blink 1.4s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+@media(max-width:900px){
+  .fields-row{grid-template-columns:1fr 1fr;}.fields-row-2{grid-template-columns:1fr 1fr;}
+  .res-two{grid-template-columns:1fr;}
+  .planner-wrap{padding:28px 20px 50px;}.hero{padding:44px 20px 34px;}
+  .hero-title{font-size:2.2rem;}.nav{padding:14px 20px;}.api-banner{padding:10px 20px;}
+}
+@media(max-width:600px){.fields-row{grid-template-columns:1fr;}.fields-row-2{grid-template-columns:1fr;}}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+.track-card{background:var(--surface);border:1px solid rgba(0,201,167,.3);border-radius:16px;padding:26px;margin-top:20px;display:flex;flex-direction:column;gap:15px;}
+.track-header{display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.track-title{font-size:.92rem;font-weight:600;}
+.track-desc{font-size:.8rem;color:var(--muted);line-height:1.5;}
+.track-btn{align-self:flex-start;background:rgba(0,201,167,.15);border:1px solid rgba(0,201,167,.4);color:var(--teal);padding:10px 18px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:8px;}
+.track-btn:hover{background:rgba(0,201,167,.25);}
+.track-btn.stop{background:rgba(224,92,42,.15);border-color:rgba(224,92,42,.4);color:var(--danger);}
+.track-btn.stop:hover{background:rgba(224,92,42,.25);}
+.telemetry-grid{display:none;grid-template-columns:1fr 1fr;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.telemetry-grid.show{display:grid;}
+.tel-item{display:flex;flex-direction:column;gap:4px;}
+.tel-label{font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.tel-val{font-size:.9rem;font-weight:600;color:var(--text);font-family:'Space Mono',monospace;}
+.share-link-box{display:none;align-items:center;justify-content:space-between;background:var(--surface2);border:1px dashed var(--accent);border-radius:10px;padding:12px 16px;margin-top:10px;}
+.share-link-box.show{display:flex;}
+.share-url{font-family:'Space Mono',monospace;font-size:.8rem;color:var(--accent);word-break:break-all;}
+.copy-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1rem;transition:color .2s;}
+.copy-btn:hover{color:var(--text);}
+
+
+.auth-wrapper{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9000;transition:opacity .4s, visibility .4s;}
+.auth-wrapper.hidden{opacity:0;visibility:hidden;}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;width:100%;max-width:420px;padding:40px;box-shadow:0 24px 60px rgba(0,0,0,.6);position:relative;overflow:hidden;}
+.auth-card::before{content:'';position:absolute;top:-50px;left:-50px;width:150px;height:150px;background:var(--accent);filter:blur(100px);opacity:.2;border-radius:50%;}
+.auth-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;margin-bottom:8px;text-align:center;}
+.auth-subtitle{font-size:.9rem;color:var(--muted);text-align:center;margin-bottom:30px;}
+.auth-form{display:flex;flex-direction:column;gap:18px;}
+.auth-inp{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none;transition:border .2s;}
+.auth-inp:focus{border-color:var(--accent);}
+.auth-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;padding:16px;color:#fff;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .2s;}
+.auth-btn:hover{transform:translateY(-2px);}
+.auth-switch{text-align:center;font-size:.85rem;color:var(--muted);margin-top:20px;}
+.auth-switch span{color:var(--accent);cursor:pointer;font-weight:600;}
+
+</style>
+</head>
+<body>
+
+<div class="auth-wrapper" id="authWrapper">
+  <div class="auth-card" id="loginCard">
+    <div class="auth-title">Welcome Back</div>
+    <div class="auth-subtitle">Login to access Jatayu AI Planner</div>
+    <div class="auth-form">
+      <input type="email" class="auth-inp" id="logEmail" placeholder="Email Address">
+      <input type="password" class="auth-inp" id="logPass" placeholder="Password">
+      <button class="auth-btn" id="logBtn" onclick="doLogin()">Login via MySQL</button>
+    </div>
+    <div class="auth-switch">New here? <span onclick="toggleAuth('register')">Create an Account</span></div>
+  </div>
+
+  <div class="auth-card" id="regCard" style="display:none;">
+    <div class="auth-title">Join Jatayu</div>
+    <div class="auth-subtitle">Create a new account</div>
+    <div class="auth-form">
+      <input type="text" class="auth-inp" id="regName" placeholder="Full Name">
+      <input type="email" class="auth-inp" id="regEmail" placeholder="Email Address">
+      <input type="password" class="auth-inp" id="regPass" placeholder="Password">
+      <button class="auth-btn" id="regBtn" onclick="doRegister()">Register Now</button>
+    </div>
+    <div class="auth-switch">Already have an account? <span onclick="toggleAuth('login')">Login Here</span></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div id="homeScreen" class="screen active">
+
+  <nav class="nav">
+    <div style="display:flex;align-items:center;">
+      <div class="nav-logo" data-i18n="nav_logo">Jatayu</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:15px;">
+      <div class="user-pill" id="userPill" style="display:none;">
+        <div class="avatar" id="avatarLetter">U</div>
+        <div class="user-name" id="userNameLabel">User</div>
+      </div>
+      <div class="settings-dropdown">
+        <button class="settings-btn" onclick="toggleSettings()" aria-label="Settings">⚙️</button>
+        <div class="settings-menu" id="settingsMenu">
+          <div class="s-option" onclick="toggleTheme()">🌓 Dark / Light Mode</div>
+          <div class="s-option" onclick="document.getElementById('langSubMenu').style.display = document.getElementById('langSubMenu').style.display === 'none' ? 'block' : 'none'" style="display:flex; justify-content:space-between; align-items:center;">
+            <span data-i18n="s_language">Language Preference</span> <span style="font-size:0.7em;">▼</span>
+          </div>
+          <div id="langSubMenu" style="display:none; padding-left:10px; border-left:2px solid var(--border); margin-left:10px; margin-bottom:5px;">
+            <div class="s-option" onclick="setLang('en')" id="lang-en">English</div>
+            <div class="s-option" onclick="setLang('te')" id="lang-te">తెలుగు (Telugu)</div>
+            <div class="s-option" onclick="setLang('hi')" id="lang-hi">हिन्दी (Hindi)</div>
+          </div>
+          <div class="s-option" onclick="shareTripToOthers()">📤 Share Trip</div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:5px 10px;">
+          <div class="s-option" onclick="toast('Help &amp; Support is coming soon!', 'info')">Help &amp; Support</div>
+          <div class="s-option" onclick="doLogout()" style="color:var(--danger)">Logout</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- API Status -->
+  <div class="api-banner disconnected" id="apiBanner" style="display:none !important;">
+    <div class="api-dot"></div>
+    <span id="apiStatus" data-i18n="api_status_chk">Checking backend connection...</span>
+  </div>
+
+  <div class="hero">
+    <div class="hero-badge" style="display:none !important;">FastAPI Backend — TF-IDF · Random Forest · Regression · Greedy</div>
+    <h1 class="hero-title"><span data-i18n="hero_t1">AI-Powered Travel</span><br><span class="acc" data-i18n="hero_t2">Itinerary Planner</span></h1>
+    <p class="hero-desc"><span data-i18n="hero_desc">Fill in your trip details. All results come live from your FastAPI ML backend. Open this page at</span> </p>
+  </div>
+
+  <div class="planner-wrap">
+
+    <div class="form-card">
+      
+      <!-- Manual Input -->
+      <div class="fields-row">
+        <div>
+          <div class="f-label" data-i18n="f_dest">Destination</div>
+          <input class="f-inp" type="text" id="fDest" list="destOptions" placeholder="e.g. Visakhapatnam, Araku..." value="Hyderabad">
+          <datalist id="destOptions"></datalist>
+        </div>
+        <div>
+          <div class="f-label" data-i18n="f_days">Days</div>
+          <input class="f-inp" type="number" id="fDays" value="3" min="1" max="14">
+        </div>
+        <div>
+          <div class="f-label" data-i18n="f_budget">Budget (₹)</div>
+          <input class="f-inp" type="number" id="fBudget" value="20000" min="2000">
+        </div>
+        <div>
+          <div class="f-label" data-i18n="f_grp">Group Size</div>
+          <select class="f-inp" id="fGroup">
+            <option value="1">Solo (1)</option>
+            <option value="2" selected>Couple (2)</option>
+            <option value="4">Family (4)</option>
+            <option value="6">Group (6+)</option>
+          </select>
+        </div>
+      </div>
+      <div class="fields-row-2">
+        <div>
+          <div class="f-label"><span data-i18n="f_style">Travel Style</span> </div>
+          <select class="f-inp" id="fStyle">
+            <option value="I want adventure trip trekking thrill">Adventure & Trekking</option>
+            <option value="I need peaceful relaxation beach vacation">Relaxation & Beach</option>
+            <option value="Looking for historical monument sightseeing">Historical & Heritage</option>
+            <option value="Religious pilgrimage temple visit sacred">Religious & Pilgrimage</option>
+            <option value="hill station cool climate nature walk">Hill Station</option>
+            <option value="Family tour planning comfortable visit">Family Tour</option>
+          </select>
+        </div>
+        <div>
+          <div class="f-label"><span data-i18n="f_hotel">Hotel Type</span> </div>
+          <select class="f-inp" id="fHotel">
+            <option value="1">Budget (₹)</option>
+            <option value="2" selected>Mid-range (₹₹)</option>
+            <option value="3">Luxury (₹₹₹)</option>
+          </select>
+        </div>
+        <div style="display:none !important;">
+          <div class="f-label" data-i18n="f_api">API URL</div>
+          <input class="f-inp" type="text" id="apiUrl" value="" placeholder="Leave blank — served from FastAPI" data-i18n-ph="f_api_ph">
+        </div>
+      </div>
+      <button class="gen-btn" id="genBtn" onclick="runPipeline()" data-i18n="btn_gen">🤖 Generate AI Itinerary</button>
+
+
+    </div>
+
+    <div class="results" id="results">
+
+      <!-- INTENT -->
+      <div class="res-card">
+        <div class="res-card-hdr">
+          
+          <span class="res-card-title">Detected Query Entities</span>
+        </div>
+        <div id="intentOut"></div>
+      </div>
+
+      <!-- POI + BUDGET -->
+      <div class="res-two">
+        <div class="res-card">
+          <div class="res-card-hdr">
+            
+            <span class="res-card-title">Top Place Recommendations</span>
+          </div>
+          <div id="poiOut"></div>
+        </div>
+        <div class="res-card">
+          <div class="res-card-hdr">
+            
+            <span class="res-card-title">Budget Prediction</span>
+          </div>
+          <div id="budgetOut"></div>
+        </div>
+      </div>
+
+      <!-- TRANSPORT + HOTELS -->
+      <div class="res-two">
+        <div class="res-card">
+          <div class="res-card-hdr">
+            
+            <span class="res-card-title">Transport Predictor</span>
+          </div>
+          <div id="transportOut"></div>
+        </div>
+        <div class="res-card">
+          <div class="res-card-hdr">
+            
+            <span class="res-card-title">Hotel Suggestions</span>
+          </div>
+          <div id="hotelOut"></div>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="res-card">
+        <div class="res-card-hdr">
+          
+          <span class="res-card-title">Day-by-Day Itinerary</span>
+        </div>
+        <div style="font-size:.73rem;color:var(--muted);margin-bottom:18px;">
+          🟡 POI &nbsp;·&nbsp; 🟢 Food &nbsp;·&nbsp; 🟣 Transport
+        </div>
+        <div id="timelineOut"></div>
+      </div>
+
+
+      <!-- LIVE TRACKING -->
+      <div class="track-card">
+        <div class="track-header">
+          
+          <span class="track-title" data-i18n="track_title">Live Location Sharing</span>
+        </div>
+        <div class="track-desc" data-i18n="track_desc">Traveling solo or want to keep your family updated? Start live tracking to generate a private, shareable link of your real-time GPS location.</div>
+        
+        <button class="track-btn" id="trackBtn" onclick="toggleTracking()">
+          <span class="api-dot" style="animation:none;background:currentColor;" id="trackDot"></span>
+          <span id="trackBtnText" data-i18n="track_btn_start">Start Live Tracking</span>
+        </button>
+
+        <div class="telemetry-grid" id="telGrid">
+          <div class="tel-item"><span class="tel-label" data-i18n="tel_lat">Latitude</span><span class="tel-val" id="telLat">--</span></div>
+          <div class="tel-item"><span class="tel-label" data-i18n="tel_lng">Longitude</span><span class="tel-val" id="telLng">--</span></div>
+          <div class="tel-item"><span class="tel-label" data-i18n="tel_acc">Accuracy</span><span class="tel-val" id="telAcc">--</span></div>
+          <div class="tel-item"><span class="tel-label" data-i18n="tel_spd">Speed</span><span class="tel-val" id="telSpd">--</span></div>
+        </div>
+
+        <div class="share-link-box" id="shareBox">
+          <div>
+            <div style="font-size:.75rem;color:var(--muted);margin-bottom:4px;" data-i18n="share_label">Share this link with family/friends:</div>
+            <div class="share-url" id="shareUrl">http://localhost:8000/track?session=</div>
+          </div>
+          <button class="copy-btn" onclick="copyShareLink()" title="Copy Link">📋</button>
+        </div>
+      </div>
+
+    </div><!-- /results -->
+  </div>
+</div><!-- /homeScreen -->
+
+<!-- CHATBOT -->
+<div class="chat-fab" id="chatFab" onclick="toggleChat()">💬</div>
+<div class="chat-win" id="chatWin">
+  <div class="chat-head">
+    <div class="chat-avatar">🤖</div>
+    <div>
+      <div class="chat-bot-name">Jatayu AI</div>
+      <div class="chat-status" id="chatApiStatus">● Connecting...</div>
+    </div>
+    <button class="chat-x" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs"></div>
+  <div class="chat-inp-row">
+    <input class="chat-inp" id="chatInp" placeholder="Ask about places, food, budget..." data-i18n-ph="chat_ph" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading" id="loading">
+  <div class="spinner"></div>
+  <div class="l-label">Calling FastAPI ML Pipeline...</div>
+  <div class="l-steps">
+    <div class="l-step" id="ls0">NLP Intent Classifier → /predict_intent</div>
+    <div class="l-step" id="ls1">TF-IDF + Cosine Similarity → /recommend_places</div>
+    <div class="l-step" id="ls2">Random Forest Classifier → /predict_transport</div>
+    <div class="l-step" id="ls3">Random Forest Regressor → /predict_budget</div>
+    <div class="l-step" id="ls4">Greedy Algorithm → Timeline Engine</div>
+    <div class="l-step" id="ls5">Assembling full itinerary → /plan</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG — change API_BASE if your FastAPI runs elsewhere
+// ═══════════════════════════════════════════════════════
+let API_BASE = 'http://localhost:8000';
+
+
+// ═══════════════════════════════════════════════════════
+//  APP INIT (no auth)
+// ═══════════════════════════════════════════════════════
+let chatOpen=false, backendOK=false;
+
+// Theme Logic
+function toggleTheme() {
+  document.body.classList.toggle('light-theme');
+  localStorage.setItem('theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
+}
+if(localStorage.getItem('theme') === 'light') document.body.classList.add('light-theme');
+
+function toast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg; t.className=`toast ${type} show`;
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),4200);
+}
+
+function shareTripToOthers() {
+  const dest = document.getElementById('fDest').value || "my next destination";
+  const tripDetails = `Check out my travel plan to ${dest} generated by Jatayu AI!`;
+  const url = window.location.href;
+  
+  if (navigator.share) {
+    navigator.share({
+      title: 'My Jatayu AI Trip',
+      text: tripDetails,
+      url: url
+    }).catch(err => {
+      console.log('Error sharing', err);
+    });
+  } else {
+    navigator.clipboard.writeText(`${tripDetails}\n${url}`).then(() => {
+      toast("Trip link copied to clipboard!", "success");
+    }).catch(() => {
+      toast("Failed to copy link", "error");
+    });
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  HOME INIT + API HEALTH CHECK
+// ═══════════════════════════════════════════════════════
+function initHome(){
+  document.getElementById('chatFab').style.display='flex';
+  initChatbot();
+  checkAPI();
+  // sync API URL input
+  document.getElementById('apiUrl').addEventListener('change', e => {
+    API_BASE = e.target.value.replace(/\/$/, '');
+    checkAPI();
+    loadDestinations();
+  });
+  loadDestinations();
+}
+
+async function loadDestinations() {
+  try {
+    const res = await fetch(`${API_BASE}/destinations`);
+    if(res.ok) {
+        const data = await res.json();
+        const dl = document.getElementById('destOptions');
+        if(dl) dl.innerHTML = data.destinations.map(d => `<option value="${d}">`).join('');
+    }
+  } catch(e) {
+    console.error("Failed to load destinations", e);
+  }
+}
+
+async function checkAPI(){
+  let rawUrl = document.getElementById('apiUrl').value.replace(/\/$/, '');
+  API_BASE = rawUrl || (window.location.protocol === 'file:' ? 'http://localhost:8000' : window.location.origin);
+  const banner = document.getElementById('apiBanner');
+  const status = document.getElementById('apiStatus');
+  const chatSt = document.getElementById('chatApiStatus');
+  try {
+    const res = await fetch(`${API_BASE}/health`, {signal: AbortSignal.timeout(3000)});
+    const data = await res.json();
+    banner.className='api-banner connected';
+    status.textContent = translations[currentLang].api_status_ok + (data.message||'FastAPI running');
+    chatSt.textContent = translations[currentLang].chat_api_conn;
+    backendOK = true;
+  } catch(e) {
+    banner.className='api-banner disconnected';
+    status.textContent = translations[currentLang].api_status_err;
+    chatSt.textContent = translations[currentLang].chat_api_off;
+    backendOK = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  TRIP PLANNER — calls FastAPI /plan endpoint
+// ═══════════════════════════════════════════════════════
+async function runPipeline(){
+  const raw = document.getElementById('apiUrl').value.replace(/\/$/, '');
+  API_BASE = raw || (window.location.protocol === 'file:' ? 'http://localhost:8000' : window.location.origin);
+  const dest     = document.getElementById('fDest').value;
+  const days     = parseInt(document.getElementById('fDays').value)||3;
+  const budget   = parseInt(document.getElementById('fBudget').value)||20000;
+  const style    = document.getElementById('fStyle').value;
+  const group    = parseInt(document.getElementById('fGroup').value)||2;
+  const hotelType= parseInt(document.getElementById('fHotel').value)||2;
+
+  if(days<1||budget<500){toast(translations[currentLang].toast_err_days, 'error');return;}
+
+  // Loader animation
+  const stepIds=['ls0','ls1','ls2','ls3','ls4','ls5'];
+  stepIds.forEach(id=>document.getElementById(id).className='l-step');
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('genBtn').disabled=true;
+
+  let si=0;
+  const iv=setInterval(()=>{
+    if(si>0) document.getElementById(stepIds[si-1]).className='l-step done';
+    if(si<stepIds.length){ document.getElementById(stepIds[si]).className='l-step active'; si++; }
+    else clearInterval(iv);
+  },350);
+
+  try {
+    // Single call to /plan — FastAPI runs all ML models
+    const url = `${API_BASE}/plan?destination=${encodeURIComponent(dest)}&days=${days}&budget=${budget}&style=${encodeURIComponent(style)}&group_size=${group}&hotel_type=${hotelType}`;
+    const res  = await fetch(url);
+
+    if(!res.ok){
+      const err = await res.text();
+      throw new Error(`API error ${res.status}: ${err}`);
+    }
+
+    const data = await res.json();
+    clearInterval(iv);
+    stepIds.forEach(id=>document.getElementById(id).className='l-step done');
+
+    setTimeout(()=>{
+      document.getElementById('loading').classList.remove('show');
+      document.getElementById('genBtn').disabled=false;
+      renderAll(data);
+      toast(translations[currentLang].toast_gen_success, 'success');
+    },400);
+
+  } catch(err){
+    clearInterval(iv);
+    document.getElementById('loading').classList.remove('show');
+    document.getElementById('genBtn').disabled=false;
+
+    // Show error in results area
+    document.getElementById('results').classList.add('show');
+    document.getElementById('intentOut').innerHTML=`
+      <div class="err-card">
+        <strong>❌ Could not connect to FastAPI backend</strong><br><br>
+        Make sure your server is running:<br>
+        <code style="color:var(--accent);font-family:'Space Mono',monospace;">cd your-project-folder<br>uvicorn app:app --reload</code><br><br>
+        Then check the API URL field above is set to <br><br>
+        <span style="font-size:.77rem;color:var(--muted);">Error: ${err.message}</span>
+      </div>`;
+    ['poiOut','budgetOut','transportOut','hotelOut','timelineOut'].forEach(id=>document.getElementById(id).innerHTML='');
+    toast(translations[currentLang].toast_err_offline, 'error');
+  }
+}
+
+// ─── RENDER FUNCTIONS (receive data from your FastAPI /plan response) ───
+
+function renderAll(d){
+  renderIntent(d.intent);
+  renderPOIs(d.pois);
+  renderBudget(d.budget);
+  renderTransport(d.transport);
+  renderHotels(d.hotels);
+  renderTimeline(d.timeline);
+  const r=document.getElementById('results');
+  r.classList.add('show');
+  r.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{ document.querySelectorAll('.h-bar-fill').forEach(f=>{f.style.width=f.dataset.v+'%';}); },250);
+}
+
+function renderIntent(i){
+  document.getElementById('intentOut').innerHTML=`
+    <div style="margin-bottom:10px;">
+      <span class="entity-chip">📍 ${i.dest}</span>
+      <span class="entity-chip">📅 ${i.days} days</span>
+      <span class="entity-chip">💰 ₹${Number(i.budget).toLocaleString()}</span>
+      <span class="entity-chip">👥 ${i.group} person(s)</span>
+    </div>
+    <div style="font-size:.84rem;">
+      Intent: <strong style="color:var(--accent);font-family:'Space Mono',monospace;">${i.label}</strong>
+      <span style="color:var(--muted);font-size:.78rem;margin-left:10px;">· Confidence: ${i.conf}%</span>
+    </div>
+    <div style="font-size:.76rem;color:var(--muted);margin-top:8px;">
+      ↳ Classified via Logistic Regression on TF-IDF intent vectors (your FastAPI /predict_intent)
+    </div>
+  `;
+}
+
+function renderPOIs(pois){
+  document.getElementById('poiOut').innerHTML = pois.length === 0
+    ? '<div style="color:var(--muted);font-size:.84rem;">No POIs returned from backend.</div>'
+    : pois.map((p,i)=>`
+      <div class="poi-item">
+        <div class="poi-rank">#${i+1}</div>
+        <div style="flex:1;">
+          <div class="poi-name">${p.name}</div>
+          <div class="poi-meta">📍 ${p.loc||p.city} &nbsp;·&nbsp; 🏷️ ${p.category}</div>
+          ${p.famous_food ? `<div class="poi-food">🍽️ ${p.famous_food.slice(0,2).join(', ')}</div>` : ''}
+        </div>
+        <div class="poi-score">sim:${(p.score||0).toFixed(3)}</div>
+      </div>
+    `).join('');
+}
+
+function renderBudget(b){
+  if(!b){ document.getElementById('budgetOut').innerHTML='<div style="color:var(--muted);">Budget data unavailable.</div>'; return; }
+  document.getElementById('budgetOut').innerHTML=`
+    <div class="budget-item"><div class="b-cat">🏨 Hotels</div><div class="b-amt">₹${Number(b.hotel||0).toLocaleString()}</div></div>
+    <div class="budget-item"><div class="b-cat">🍛 Food</div><div class="b-amt">₹${Number(b.food||0).toLocaleString()}</div></div>
+    <div class="budget-item"><div class="b-cat">🚗 Transport</div><div class="b-amt">₹${Number(b.transport||0).toLocaleString()}</div></div>
+    <div class="budget-item"><div class="b-cat">🎟️ Activities</div><div class="b-amt">₹${Number(b.activities||0).toLocaleString()}</div></div>
+    <div class="budget-item"><div class="b-cat">📦 Misc</div><div class="b-amt">₹${Number(b.misc||0).toLocaleString()}</div></div>
+    <div class="budget-item total"><div class="b-cat">🤖 RF Predicted Total</div><div class="b-amt">₹${Number(b.total||b.estimated_budget||0).toLocaleString()}</div></div>
+    <div style="margin-top:8px;font-size:.77rem;color:${b.fit?'var(--success)':'var(--danger)'};">${b.fit?'✅ Within your budget':'⚠️ Slightly over budget'}</div>
+  `;
+}
+
+function renderTransport(items){
+  if(!items||!items.length){ document.getElementById('transportOut').innerHTML='<div style="color:var(--muted);">Transport data unavailable.</div>'; return; }
+  document.getElementById('transportOut').innerHTML=items.map(t=>`
+    <div class="transport-item">
+      <div class="t-icon">${t.icon||'🚗'}</div>
+      <div style="flex:1;"><div class="t-mode">${t.mode}</div><div class="t-detail">${t.detail||''}</div></div>
+      <div class="t-prob">RF:${Math.round((t.prob||0.8)*100)}%</div>
+    </div>
+  `).join('');
+}
+
+function renderHotels(hotels){
+  if(!hotels||!hotels.length){ document.getElementById('hotelOut').innerHTML='<div style="color:var(--muted);">Hotel data unavailable.</div>'; return; }
+  document.getElementById('hotelOut').innerHTML=hotels.map((h,i)=>`
+    <div class="hotel-item">
+      <div class="hotel-name">${i===0?'⭐ ':''}${h.n} <span style="color:var(--muted);font-weight:400;font-size:.75rem;">(${h.a})</span></div>
+      <div class="hotel-meta">
+        <span class="stars">${'★'.repeat(Math.round(h.r))} ${h.r}</span>
+        <span>₹${Number(h.p).toLocaleString()}/night</span>
+        <span>${h.d}km from centre</span>
+        <span style="font-family:'Space Mono',monospace;font-size:.68rem;color:var(--accent);">Score:${Math.round(h.s*100)}%</span>
+      </div>
+      <div class="h-bar"><div class="h-bar-fill" data-v="${Math.round(h.s*100)}" style="width:0%"></div></div>
+    </div>
+  `).join('');
+}
+
+function renderTimeline(days){
+  if(!days||!days.length){ document.getElementById('timelineOut').innerHTML='<div style="color:var(--muted);">Timeline unavailable.</div>'; return; }
+  let html='';
+  days.forEach(({day,items})=>{
+    html+=`<div class="tl-day">// DAY ${day}</div>`;
+    items.forEach((item,idx)=>{
+      const last=idx===items.length-1;
+      html+=`<div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot ${item.type}"></div>
+          ${!last?'<div class="tl-line"></div>':''}
+        </div>
+        <div class="tl-content">
+          <div class="tl-time">${item.time}</div>
+          <div class="tl-title">${item.title}</div>
+          <div class="tl-sub">${item.sub}</div>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('timelineOut').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════
+//  CHATBOT — calls FastAPI /predict_intent + /recommend_places
+// ═══════════════════════════════════════════════════════
+function initChatbot(){
+  document.getElementById('chatMsgs').innerHTML='';
+  addBot(`Namaste ${user.name.split(' ')[0]}! 🙏\n\nI'm Jatayu AI. Ask me about destinations, food, how the ML models work, or type a travel plan request and I'll call the FastAPI backend for you!`);
+}
+
+function toggleChat(force){
+  chatOpen=force!==undefined?force:!chatOpen;
+  document.getElementById('chatWin').classList.toggle('open',chatOpen);
+  if(chatOpen) setTimeout(()=>document.getElementById('chatInp').focus(),300);
+}
+
+function addBot(text){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg bot';
+  d.innerHTML='<div class="msg-tag">JATAYU AI · NLP</div>'+text.replace(/\n/g,'<br>');
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function addUser(text){
+  const c=document.getElementById('chatMsgs');
+  const d=document.createElement('div');
+  d.className='msg user'; d.textContent=text;
+  c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+
+function sendChat(){
+  const inp=document.getElementById('chatInp');
+  const txt=inp.value.trim(); if(!txt) return;
+  addUser(txt); inp.value='';
+  const c=document.getElementById('chatMsgs');
+  const td=document.createElement('div');
+  td.className='typing'; td.id='tdot';
+  td.innerHTML='<span></span><span></span><span></span>';
+  c.appendChild(td); c.scrollTop=c.scrollHeight;
+  setTimeout(async()=>{
+    document.getElementById('tdot')?.remove();
+    await dispatchChat(txt);
+  }, 700+Math.random()*400);
+}
+
+async function dispatchChat(text){
+  const rawUrl = document.getElementById('apiUrl').value.replace(/\/$/, '');
+  API_BASE = rawUrl || (window.location.protocol === 'file:' ? 'http://localhost:8000' : window.location.origin);
+
+  const tLower = text.toLowerCase().trim();
+  
+  // Handle conversational greetings locally
+  if (['hi', 'hii', 'hello', 'hey', 'namaste'].includes(tLower)) {
+    addBot(`Namaste! 👋 How can I help you plan your trip today? You can ask me for places in a specific city, budget tips, or to generate a full itinerary!`);
+    return;
+  }
+  if (['bye', 'byee', 'goodbye', 'see ya'].includes(tLower)) {
+    addBot(`Goodbye! Have a safe and wonderful trip! ✈️`);
+    return;
+  }
+
+  // Try FastAPI /predict_intent + /recommend_places
+  if(backendOK){
+    try {
+      // Intent
+      const iRes = await fetch(`${API_BASE}/predict_intent?text=${encodeURIComponent(text)}`);
+      const iData = await iRes.json();
+
+      // POI recommendations
+      const rRes = await fetch(`${API_BASE}/recommend_places?query=${encodeURIComponent(text)}&top=3`);
+      const rData = await rRes.json();
+
+      const places = rData.recommended_places || [];
+      let reply = `🧠 Intent detected: <strong style="color:var(--accent);">${iData.intent}</strong> (${iData.confidence}% confidence)\n\n`;
+
+      if(places.length){
+        reply += `📍 Top recommendations for you:\n`;
+        places.forEach((p,i)=>{
+          reply += `${i+1}. <strong>${p.name}</strong> — ${p.city} (⭐${p.rating})\n   🍽️ ${p.famous_food.slice(0,2).join(', ')}\n`;
+        });
+      } else {
+        reply += `No matching places found in dataset for this query.`;
+      }
+      addBot(reply);
+      return;
+    } catch(e){
+      // Fall through to local reply
+    }
+  }
+
+  // Fallback: local replies when backend is offline
+  addBot(getLocalReply(text));
+}
+
+function getLocalReply(t){
+  t=t.toLowerCase();
+  if(t.includes('hyderabad')) return`🏙️ Hyderabad highlights:\n• Charminar, Golconda Fort, Hussain Sagar\n• Salar Jung Museum, Birla Mandir\n• 🍛 Biryani, Haleem, Irani Chai\n\n⚠️ Start your FastAPI backend for live ML results!`;
+  if(t.includes('tirupati')) return`🙏 Tirupati — sacred pilgrimage city.\nFamous for Lord Venkateswara Temple.\n🍬 Try: Tirupati Laddu, Sweet Pongal\n\n⚠️ Start FastAPI for ML recommendations.`;
+  if(t.includes('goa')) return`🏖️ Goa — beaches + adventure!\nNightlife, water sports, Portuguese architecture.\n🍽️ Goan Fish Curry, Prawn Balchao, Bebinca\n\n⚠️ Start FastAPI for live ML results.`;
+  if(t.includes('budget')||t.includes('cost')) return`💰 Budget tips:\n• Book IRCTC trains early\n• Choose mid-range hotels for best value\n• Eat at local dhabas\n• Visit in off-season\n\nUse the trip planner above for ML-predicted budget!`;
+  if(t.includes('model')||t.includes('ml')||t.includes('algorithm')) return`🤖 Jatayu ML Stack:\n• Intent: Logistic Regression + TF-IDF\n• POI: TF-IDF + Cosine Similarity\n• Budget: Random Forest Regressor\n• Transport: Random Forest Classifier\n• Timeline: Greedy Algorithm\n\nAll running in your FastAPI backend!`;
+  if(t.includes('api')||t.includes('backend')||t.includes('server')) return`⚙️ To start your FastAPI backend:\n\n1. cd into your project folder\n2. python train_model.py (first time)\n3. uvicorn app:app --reload\n4. Open http://localhost:8000\n\nThen come back and generate your itinerary!`;
+  return`I'm Jatayu AI 🤖 Ask me about:\n• Travel destinations (Hyderabad, Goa, Tirupati...)\n• Food recommendations\n• Budget planning tips\n• How the ML models work\n\n${backendOK?(translations[currentLang].toast_gen_success ? '✅ FastAPI connected' : '✅ FastAPI connected'):translations[currentLang].chat_offline_warn}`;
+}
+
+
+
+function toggleAuth(mode) {
+  document.getElementById('loginCard').style.display = mode === 'login' ? 'block' : 'none';
+  document.getElementById('regCard').style.display = mode === 'register' ? 'block' : 'none';
+}
+
+async function doLogin() {
+  const email = document.getElementById('logEmail').value;
+  const pass = document.getElementById('logPass').value;
+  if(!email || !pass) return toast("Enter email and password", "error");
+  
+  const btn = document.getElementById('logBtn');
+  btn.innerText = "Authenticating...";
+  
+  try {
+    const res = await fetch(API_BASE + '/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: email, password: pass})
+    });
+    const data = await res.json();
+    if(res.ok) {
+      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('userName', data.user.name);
+      completeLogin(data.user.name);
+      toast("Welcome back, " + data.user.name + "!", "success");
+    } else {
+      toast(data.detail || "Login failed", "error");
+    }
+  } catch(e) {
+    toast("Server error: " + e.message, "error");
+  } finally {
+    btn.innerText = "Login via MySQL";
+  }
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value;
+  const email = document.getElementById('regEmail').value;
+  const pass = document.getElementById('regPass').value;
+  if(!name || !email || !pass) return toast("Fill all fields", "error");
+  
+  const btn = document.getElementById('regBtn');
+  btn.innerText = "Registering...";
+  
+  try {
+    const res = await fetch(API_BASE + '/api/register', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: name, email: email, password: pass})
+    });
+    const data = await res.json();
+    if(res.ok) {
+      toast("Registration successful. Please login.", "success");
+      toggleAuth('login');
+      document.getElementById('logEmail').value = email;
+    } else {
+      toast(data.detail || "Registration failed", "error");
+    }
+  } catch(e) {
+    toast("Server error: " + e.message, "error");
+  } finally {
+    btn.innerText = "Register Now";
+  }
+}
+
+function completeLogin(name) {
+  document.getElementById('authWrapper').classList.add('hidden');
+  const pill = document.getElementById('userPill'); if(pill) pill.style.display = 'flex';
+  document.getElementById('userNameLabel').innerText = name;
+  const avatar = document.getElementById('avatarLetter');
+  if (avatar) avatar.innerText = name.charAt(0).toUpperCase();
+}
+
+function doLogout() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('userName');
+  document.getElementById('authWrapper').classList.remove('hidden');
+  document.getElementById('logPass').value = '';
+  const pill = document.getElementById('userPill'); if(pill) pill.style.display = 'none';
+  toast("Logged out successfully", "info");
+}
+
+function checkAuthOnLoad() {
+  const token = localStorage.getItem('token');
+  const name = localStorage.getItem('userName');
+  if(token && name) {
+    completeLogin(name);
+  } else {
+    document.getElementById('authWrapper').classList.remove('hidden');
+  }
+}
+
+// --- i18n Dictionary ---
+const translations = {
+  en: {
+    s_language: "Language Preference",
+    nav_logo: "Jatayu",
+    api_status_chk: "Checking backend connection...",
+    api_status_ok: "✅ Backend connected — ",
+    api_status_err: "❌ Backend offline — start with: uvicorn app:app --reload  (then refresh)",
+    chat_api_conn: "● FastAPI Connected",
+    chat_api_off: "● Backend Offline",
+    hero_t1: "AI-Powered Travel",
+    hero_t2: "Itinerary Planner",
+    hero_desc: "Fill in your trip details. Our Artificial Intelligence models will instantly generate your personalized travel itinerary.",
+    f_dest: "Destination",
+    f_days: "Days",
+    f_budget: "Budget (₹)",
+    f_grp: "Group Size",
+    f_style: "Travel Style",
+    f_style_nlp: "(NLP Intent Input)",
+    f_hotel: "Hotel Type",
+    f_hotel_nlp: "(Budget model input)",
+    f_api: "API URL",
+    f_api_ph: "Leave blank — served from FastAPI",
+    btn_gen: "🤖 Generate AI Itinerary",
+    chat_ph: "Ask about places, food, budget...",
+    toast_gen_success: "✅ Itinerary generated by FastAPI ML models!",
+    toast_err_days: "Check days and budget values",
+    toast_err_offline: "❌ Backend not reachable. Is uvicorn running?",
+    chat_offline_warn: "⚠️ Start your FastAPI backend for live ML results!",
+    grp_solo: "Solo (1)",
+    grp_couple: "Couple (2)",
+    grp_family: "Family (4)",
+    grp_group: "Group (6+)",
+    hotel_budget: "Budget (₹)",
+    hotel_mid: "Mid-range (₹₹)",
+    hotel_lux: "Luxury (₹₹₹)",
+    track_badge: "LIVE SAFETY",
+    track_title: "Live Location Sharing",
+    track_desc: "Traveling solo or want to keep your family updated? Start live tracking to generate a private, shareable link of your real-time GPS location.",
+    track_btn_start: "Start Live Tracking",
+    track_btn_stop: "Stop Tracking",
+    tel_lat: "Latitude",
+    tel_lng: "Longitude",
+    tel_acc: "Accuracy",
+    tel_spd: "Speed",
+    share_label: "Share this link with family/friends:",
+    track_stopped: "Tracking stopped",
+    track_started: "Live tracking started. Location shared.",
+    track_copied: "Link copied to clipboard!"
+  },
+  te: {
+    s_language: "భాషా ప్రాధాన్యత",
+    nav_logo: "జటాయు",
+    api_status_chk: "బ్యాకెండ్ కనెక్షన్‌ని పరీక్షిస్తోంది...",
+    api_status_ok: "✅ బ్యాకెండ్ కనెక్ట్ చేయబడింది — ",
+    api_status_err: "❌ బ్యాకెండ్ ఆఫ్‌లైన్ — uvicorn తో ప్రారంభించండి (ఆపై రిఫ్రెష్ చేయండి)",
+    chat_api_conn: "● ఫాస్ట్‌ఏపీఐ కనెక్ట్ చేయబడింది",
+    chat_api_off: "● బ్యాకెండ్ ఆఫ్‌లైన్",
+    hero_t1: "AI-ఆధారిత ప్రయాణ",
+    hero_t2: "ప్రణాళికాబద్ధం",
+    hero_desc: "మీ పర్యటన వివరాలను పూరించండి. అన్ని ఫలితాలు మీ FastAPI ML బ్యాకెండ్ నుండి వస్తాయి. ఈ పేజీని ఇక్కడ తెరవండి",
+    f_dest: "గమ్యస్థానం",
+    f_days: "రోజులు",
+    f_budget: "బడ్జెట్ (₹)",
+    f_grp: "సమూహ పరిమాణం",
+    f_style: "ప్రయాణ శైలి",
+    f_style_nlp: "(NLP ఉద్దేశ్యం)",
+    f_hotel: "హోటల్ రకం",
+    f_hotel_nlp: "(బడ్జెట్ మోడల్)",
+    f_api: "API URL",
+    f_api_ph: "ఖాళీగా ఉంచండి — FastAPI సేవ",
+    btn_gen: "🤖 AI ప్రయాణ ప్రణాళికను రూపొందించండి",
+    chat_ph: "స్థలాలు, ఆహారం, బడ్జెట్ గురించి అడగండి...",
+    toast_gen_success: "✅ FastAPI అనుగుణంగా ప్రయాణ ప్రణాళిక రూపొందించబడింది!",
+    toast_err_days: "రోజులు మరియు బడ్జెట్ తనిఖీ చేయండి",
+    toast_err_offline: "❌ బ్యాకెండ్ పని చేయడం లేదు. uvicorn రన్ అవుతుందా?",
+    chat_offline_warn: "⚠️ ML ఫలితాల కోసం మీ FastAPI బ్యాకెండ్‌ను ప్రారంభించండి!",
+    grp_solo: "ఒంటరిగా (1)",
+    grp_couple: "జంట (2)",
+    grp_family: "కుటుంబం (4)",
+    grp_group: "సమూహం (6+)",
+    hotel_budget: "బడ్జెట్ (₹)",
+    hotel_mid: "మధ్యస్థాయి (₹₹)",
+    hotel_lux: "విలాసవంతమైన (₹₹₹)",
+    track_badge: "లైవ్ సేఫ్టీ",
+    track_title: "లైవ్ లొకేషన్ షేరింగ్",
+    track_desc: "ఒంటరిగా ప్రయాణిస్తున్నారా లేదా మీ కుటుంబానికి ఎప్పటికప్పుడు సమాచారం అందించాలనుకుంటున్నారా? మీ నిజ-సమయ GPS స్థానం యొక్క ప్రైవేట్ లింక్‌ను రూపొందించడానికి ప్రారంభించండి.",
+    track_btn_start: "లైవ్ ట్రాకింగ్ ప్రారంభించండి",
+    track_btn_stop: "ట్రాకింగ్ ఆపు",
+    tel_lat: "అక్షాంశం",
+    tel_lng: "రేఖాంశం",
+    tel_acc: "ఖచ్చితత్వం",
+    tel_spd: "వేగం",
+    share_label: "ఈ లింక్‌ను కుటుంబం/స్నేహితులతో పంచుకోండి:",
+    track_stopped: "ట్రాకింగ్ ఆగిపోయింది",
+    track_started: "లైవ్ ట్రాకింగ్ ప్రారంభించబడింది. స్థానం భాగస్వామ్యం చేయబడింది.",
+    track_copied: "లింక్ కాపీ చేయబడింది!"
+  },
+  hi: {
+    s_language: "भाषा प्राथमिकता",
+    nav_logo: "जटायु",
+    api_status_chk: "बैकएंड कनेक्शन की जाँच की जा रही है...",
+    api_status_ok: "✅ बैकएंड कनेक्टेड — ",
+    api_status_err: "❌ बैकएंड ऑफ़लाइन - uvicorn के साथ शुरू करें (फिर रीफ्रेश करें)",
+    chat_api_conn: "● फास्टएपीआई कनेक्टेड",
+    chat_api_off: "● बैकएंड ऑफ़लाइन",
+    hero_t1: "AI-पावर्ड यात्रा",
+    hero_t2: "प्लानर",
+    hero_desc: "अपनी यात्रा का विवरण भरें। हमारा AI तुरंत आपकी व्यक्तिगत यात्रा योजना तैयार करेगा।",
+    f_dest: "मंजिल",
+    f_days: "दिन",
+    f_budget: "बजट (₹)",
+    f_grp: "समूह का आकार",
+    f_style: "यात्रा शैली",
+    f_style_nlp: "(NLP इरादा)",
+    f_hotel: "होटल प्रकार",
+    f_hotel_nlp: "(बजट मॉडल)",
+    f_api: "API URL",
+    f_api_ph: "खाली छोड़ें - FastAPI द्वारा",
+    btn_gen: "🤖 AI यात्रा योजना बनाएं",
+    chat_ph: "जगहों, भोजन, बजट के बारे में पूछें...",
+    toast_gen_success: "✅ FastAPI द्वारा यात्रा योजना तैयार!",
+    toast_err_days: "दिन और बजट की जाँच करें",
+    toast_err_offline: "❌ बैकएंड तक नहीं पहुंच सका। क्या uvicorn चल रहा है?",
+    chat_offline_warn: "⚠️ लाइव ML परिणामों के लिए अपना FastAPI बैकएंड प्रारंभ करें!",
+    grp_solo: "अकेले (1)",
+    grp_couple: "युगल (2)",
+    grp_family: "परिवार (4)",
+    grp_group: "समूह (6+)",
+    hotel_budget: "बजट (₹)",
+    hotel_mid: "मिड-रेंज (₹₹)",
+    hotel_lux: "लक्ज़री (₹₹₹)",
+    track_badge: "लाइव सेफ्टी",
+    track_title: "लाइव लोकेशन शेयरिंग",
+    track_desc: "अकेले यात्रा कर रहे हैं या अपने परिवार को अपडेट रखना चाहते हैं? अपने रीयल-टाइम GPS स्थान का एक निजी लिंक जेनरेट करने के लिए लाइव ट्रैकिंग प्रारंभ करें।",
+    track_btn_start: "लाइव ट्रैकिंग प्रारंभ करें",
+    track_btn_stop: "ट्रैकिंग रोकें",
+    tel_lat: "अक्षांश",
+    tel_lng: "देशांतर",
+    tel_acc: "सटीकता",
+    tel_spd: "गति",
+    share_label: "इस लिंक को परिवार/दोस्तों के साथ साझा करें:",
+    track_stopped: "ट्रैकिंग बंद",
+    track_started: "लाइव ट्रैकिंग शुरू हुई। लोकेशन शेयर किया गया।",
+    track_copied: "लिंक कॉपी किया गया!"
+  }
+};
+
+let currentLang = 'en';
+
+function toggleSettings() {
+  document.getElementById('settingsMenu').classList.toggle('open');
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  applyTranslations();
+  toggleSettings();
+}
+
+function applyTranslations() {
+  const t = translations[currentLang] || translations['en'];
+  
+  document.querySelectorAll('.s-option').forEach(el => el.classList.remove('active'));
+  let langEl = document.getElementById('lang-' + currentLang);
+  if(langEl) langEl.classList.add('active');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    let key = el.getAttribute('data-i18n');
+    if(t[key]) el.innerHTML = t[key];
+  });
+  
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    let key = el.getAttribute('data-i18n-ph');
+    if(t[key]) el.setAttribute('placeholder', t[key]);
+  });
+  
+  // Update select options (Group Size, Hotel Type)
+  let fGroup = document.getElementById('fGroup');
+  if(fGroup) {
+      fGroup.options[0].text = t.grp_solo;
+      fGroup.options[1].text = t.grp_couple;
+      fGroup.options[2].text = t.grp_family;
+      fGroup.options[3].text = t.grp_group;
+  }
+  let fHotel = document.getElementById('fHotel');
+  if(fHotel) {
+      fHotel.options[0].text = t.hotel_budget;
+      fHotel.options[1].text = t.hotel_mid;
+      fHotel.options[2].text = t.hotel_lux;
+  }
+
+  // Update JS driven text if they match current state
+  let sts = document.getElementById('apiStatus');
+  if(typeof backendOK !== 'undefined' && backendOK) {
+    if(sts) sts.innerText = t.api_status_ok + (sts.innerText.split('—')[1] || '').trim();
+    if(document.getElementById('chatApiStatus')) document.getElementById('chatApiStatus').innerText = t.chat_api_conn;
+  }
+}
+
+function autoDetectLang() {
+  let saved = localStorage.getItem('lang');
+  if(saved && translations[saved]) {
+    currentLang = saved;
+    applyTranslations();
+  } else {
+    let browserLang = navigator.language || navigator.userLanguage;
+    if(browserLang.startsWith('te')) { currentLang = 'te'; applyTranslations(); }
+    else if(browserLang.startsWith('hi')) { currentLang = 'hi'; applyTranslations(); }
+    else { currentLang = 'en'; applyTranslations(); }
+  }
+}
+
+// Click outside to close settings
+document.addEventListener('click', function(e) {
+  let d = document.querySelector('.settings-dropdown');
+  let openMenu = document.querySelector('.settings-menu.open');
+  if(openMenu && d && !d.contains(e.target)) {
+    openMenu.classList.remove('open');
+  }
+});
+
+
+let watchId = null;
+
+function toggleTracking() {
+  const btn = document.getElementById('trackBtn');
+  const txt = document.getElementById('trackBtnText');
+  const dot = document.getElementById('trackDot');
+  const grid = document.getElementById('telGrid');
+  const share = document.getElementById('shareBox');
+
+  const t = translations[currentLang] || translations['en'];
+
+  if (watchId) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    toast(t.track_stopped || "Tracking stopped", "info");
+    
+    btn.classList.remove('stop');
+    txt.innerText = t.track_btn_start || "Start Live Tracking";
+    dot.style.animation = "none";
+    grid.classList.remove('show');
+    share.classList.remove('show');
+    
+    document.getElementById('telLat').innerText = "--";
+    document.getElementById('telLng').innerText = "--";
+    document.getElementById('telAcc').innerText = "--";
+    document.getElementById('telSpd').innerText = "--";
+  } else {
+    if (!navigator.geolocation) {
+      toast("Geolocation is not supported by your browser.", "error");
+      return;
+    }
+    
+    btn.classList.add('stop');
+    txt.innerText = t.track_btn_stop || "Stop Tracking";
+    dot.style.animation = "pulse 1.5s infinite";
+    grid.classList.add('show');
+    share.classList.add('show');
+    
+    document.getElementById('shareUrl').innerText = "Waiting for GPS signal...";
+    
+    toast(t.track_started || "Live tracking started. Location shared.", "success");
+
+    watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        document.getElementById('telLat').innerText = lat;
+        document.getElementById('telLng').innerText = lng;
+        document.getElementById('telAcc').innerText = "±" + Math.round(pos.coords.accuracy) + "m";
+        document.getElementById('telSpd').innerText = pos.coords.speed && pos.coords.speed > 0 ? Math.round(pos.coords.speed * 3.6) + " km/h" : "0 km/h";
+        
+        // Generate clickable Google Maps tracking link
+        const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+        document.getElementById('shareUrl').innerHTML = `<a href="${gmapsUrl}" target="_blank" style="color:var(--accent);text-decoration:underline;word-break:break-all;">${gmapsUrl}</a>`;
+      },
+      (err) => {
+        toast("Location error: " + err.message, "error");
+        toggleTracking(); 
+      },
+      { enableHighAccuracy: true, maximumAge: 0 }
+    );
+  }
+}
+
+function copyShareLink() {
+  const urlEl = document.getElementById('shareUrl').querySelector('a') || document.getElementById('shareUrl');
+  const url = urlEl.href || urlEl.innerText;
+  navigator.clipboard.writeText(url).then(() => {
+    const t = translations[currentLang] || translations['en'];
+    toast(t.track_copied || "Link copied to clipboard!", "success");
+  });
+}
+
+// Auto-init on page load
+window.addEventListener("DOMContentLoaded", initHome);
+window.addEventListener("DOMContentLoaded", checkAuthOnLoad);
+window.addEventListener("DOMContentLoaded", autoDetectLang);
+</script>
+</body>
+</html>
